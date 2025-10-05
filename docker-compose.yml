@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: inject@2024&reject
+      MYSQL_DATABASE: injector
+      MYSQL_USER: inject
+      MYSQL_PASSWORD: inject@2024&reject
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  go-app:
+    image: go-k8-app:latest
+    container_name: go-api
+    environment:
+      MYSQL_USER: inject
+      MYSQL_PASSWORD: inject@2024&reject
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: injector
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
